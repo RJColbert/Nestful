@@ -1841,12 +1841,25 @@
        wrap.appendChild(notesEl);
        return wrap;
     }
+    
+    // A new project counts as real once it has any content
+    function projectHasContent(p) {
+      return !!(
+        (p.title && p.title.trim()) ||
+        (p.notes && p.notes.trim()) ||
+        (p.instructions && p.instructions.length) ||
+        (p.materials && p.materials.length) ||
+        (p.refs && p.refs.length) ||
+        (p.spaces && p.spaces.length) ||
+        p.img
+      );
+    }
 
     // Capture inline-edit changes (contenteditable) into state on blur
     function captureProjectEdits() {
       const p = getCurrentProject();
       if (!p) return;
-      if (p._draft) delete p._draft;   // ← promote on first real edit
+      // if (p._draft) delete p._draft;   // ← promote on first real edit
       document.querySelectorAll('#screen-project-detail [data-edit-field]').forEach(el => {
         const f = el.dataset.editField;
         const v = (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')
@@ -1873,6 +1886,8 @@
           if (r) r.title = v;
         }
       });
+      // Promote a new project only once it has real content
+      if (p._draft && projectHasContent(p)) delete p._draft;
     }
 
     function toggleProjectEdit() {
