@@ -641,6 +641,7 @@
     }
 
     function finishOnboarding() {
+      trackEvent('onboarding_complete'); //google analytics
       const homeName       = document.getElementById('ob2-name')?.value.trim();
       const appHeader      = document.getElementById('app-header');
       const appHeaderName  = document.getElementById('app-header-home-name');
@@ -3551,7 +3552,8 @@
       if ((el = t.closest('#ob-secondary-link'))) {
         const action = el.dataset.action;
         if      (action === 'open-signin') openSignIn();
-        else if (action === 'ob-skip')     navigateOB(currentObStep + 1);
+        // else if (action === 'ob-skip')     navigateOB(currentObStep + 1);
+        else if (action === 'ob-skip') { trackEvent('onboarding_skip', { step_number: currentObStep }); navigateOB(currentObStep + 1); } // google analytics added
         else if (action === 'finish-ob')   finishOnboarding();
         return;
       }
@@ -3680,6 +3682,7 @@
 
     function doSignIn() {
       closeSignIn();
+      trackEvent('onboarding_signin_shortcut'); //google analytics
       finishOnboarding();
     }
 
